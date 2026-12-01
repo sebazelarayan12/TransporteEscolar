@@ -11,6 +11,7 @@ export interface TitularResponse {
   fechaAlta: string;
   fechaBaja: string | null;
   activo: boolean;
+  cuotaMesActual?: number | null;
 }
 
 export interface TitularSinTelefono {

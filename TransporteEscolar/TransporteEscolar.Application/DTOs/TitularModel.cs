@@ -29,7 +29,8 @@ public record TitularModel
         decimal MontoMensualPactado,
         DateTime FechaAlta,
         DateTime? FechaBaja,
-        bool Activo);
+        bool Activo,
+        decimal? CuotaMesActual = null);
 
     public record SinTelefonoResponse(
         int Id,

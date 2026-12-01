@@ -125,6 +125,17 @@ public class ConfirmacionDiciembreRepository : IConfirmacionDiciembreRepository
             .FirstOrDefaultAsync(p => p.TitularId == titularId && p.Mes == 12 && p.Anio == anio, cancellationToken);
     }
 
+    public async Task<HashSet<int>> GetCuotasConfirmadasIdsAsync(int titularId, CancellationToken cancellationToken = default)
+    {
+        var ids = await _context.ConfirmacionesDiciembre
+            .AsNoTracking()
+            .Where(c => c.TitularId == titularId && c.Va && c.PagoMensualId != null)
+            .Select(c => c.PagoMensualId!.Value)
+            .ToListAsync(cancellationToken);
+
+        return ids.ToHashSet();
+    }
+
     public void AgregarConfirmacion(ConfirmacionDiciembre confirmacion)
     {
         _context.ConfirmacionesDiciembre.Add(confirmacion);

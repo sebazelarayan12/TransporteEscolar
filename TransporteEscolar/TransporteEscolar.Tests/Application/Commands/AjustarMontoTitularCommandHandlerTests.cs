@@ -14,9 +14,17 @@ public class AjustarMontoTitularCommandHandlerTests
     private readonly Mock<IPagoMensualRepository> _pagoRepo = new();
     private readonly Mock<ITransactionManager> _txManager = new();
     private readonly Mock<INotificacionService> _notifService = new();
+    private readonly Mock<IConfirmacionDiciembreRepository> _diciembreRepo = new();
+
+    public AjustarMontoTitularCommandHandlerTests()
+    {
+        // Por defecto ningún titular tiene diciembre confirmado.
+        _diciembreRepo.Setup(r => r.GetCuotasConfirmadasIdsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new HashSet<int>());
+    }
 
     private AjustarMontoTitularCommandHandler CrearHandler() =>
-        new(_titularRepo.Object, _pagoRepo.Object, _txManager.Object, _notifService.Object);
+        new(_titularRepo.Object, _pagoRepo.Object, _txManager.Object, _notifService.Object, _diciembreRepo.Object);
 
     private void SetupTransaccion()
     {
@@ -135,6 +143,36 @@ public class AjustarMontoTitularCommandHandlerTests
             CancellationToken.None);
 
         await act.Should().ThrowAsync<ValidationException>().WithMessage("*menor al total pagado*");
+    }
+
+    [Fact]
+    public async Task Handle_DiciembreConfirmado_NoPisaSuMontoYAjustaElResto()
+    {
+        SetupTransaccion();
+
+        var titular = CrearTitular(); // MontoMensualPactado = 10000
+        var noviembre = new PagoMensual(1, 11, 2026, 10000m);
+        var diciembre = new PagoMensual(1, 12, 2026, 4000m); // monto propio fijado en la pestaña Diciembre
+        typeof(PagoMensual).GetProperty(nameof(PagoMensual.Id))!.SetValue(diciembre, 77);
+
+        _titularRepo.Setup(r => r.GetByIdAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(titular);
+        _pagoRepo.Setup(r => r.GetByTitularIdAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<PagoMensual> { noviembre, diciembre });
+        _diciembreRepo.Setup(r => r.GetCuotasConfirmadasIdsAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new HashSet<int> { 77 });
+
+        var handler = CrearHandler();
+        var result = await handler.Handle(
+            new AjustarMontoTitularCommand(1, new PagoMensualModel.AjusteTitularRequest(12000m, true, null)),
+            CancellationToken.None);
+
+        diciembre.MontoGenerado.Should().Be(4000m);
+        noviembre.MontoGenerado.Should().Be(12000m);
+        titular.MontoMensualPactado.Should().Be(12000m);
+        result.CantidadCuotasActualizadas.Should().Be(1);
+        result.PeriodosActualizados.Should().BeEquivalentTo(new[] { "11/2026" });
+        _pagoRepo.Verify(r => r.UpdateAsync(diciembre, It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

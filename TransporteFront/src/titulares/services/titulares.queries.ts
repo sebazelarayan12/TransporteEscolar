@@ -130,6 +130,9 @@ export const useUpdateTitular = () => {
     onSuccess: (_, variables) => {
       // Invalidar cache del detalle y listados
       queryClient.invalidateQueries({ queryKey: titularesKeys.detail(variables.id) });
+      // El selector de "Registrar pago" lista titulares con sus datos. Clave literal para no importar
+      // pagos.queries, que ya importa este módulo.
+      queryClient.invalidateQueries({ queryKey: ['pagos', 'titulares-con-pagos'] });
       queryClient.invalidateQueries({ queryKey: titularesKeys.lists() });
       queryClient.invalidateQueries({ queryKey: titularesKeys.activos() });
       queryClient.invalidateQueries({ queryKey: titularesKeys.all }); // Invalida paginados también

@@ -5,7 +5,7 @@ import { DICIEMBRE_MONTO_MAXIMO } from '../helpers/diciembre.helpers';
 export const diciembreFormSchema = z
   .object({
     decision: z.enum(['va', 'noVa'], { error: 'Elegí si va o no va en diciembre' }),
-    monto: z.number({ error: 'Ingresá un monto válido' }).optional(),
+    monto: z.number({ error: 'Ingresá un monto válido' }).nullable().optional(),
   })
   .superRefine((values, ctx) => {
     if (values.decision !== 'va') {
@@ -14,7 +14,7 @@ export const diciembreFormSchema = z
 
     const monto = values.monto;
 
-    if (monto === undefined || !Number.isFinite(monto)) {
+    if (monto === undefined || monto === null || !Number.isFinite(monto)) {
       ctx.addIssue({ code: 'custom', path: ['monto'], message: 'Ingresá un monto válido' });
       return;
     }

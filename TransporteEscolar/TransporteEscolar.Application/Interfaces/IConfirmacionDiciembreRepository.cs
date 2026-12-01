@@ -19,6 +19,12 @@ public interface IConfirmacionDiciembreRepository
     /// <summary>Cuota mes 12 del titular y año, con seguimiento y sus movimientos cargados. Null si no existe.</summary>
     Task<PagoMensual?> GetCuotaDiciembreAsync(int titularId, int anio, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Ids de las cuotas de diciembre del titular confirmadas como "va" (con monto propio), de cualquier año.
+    /// El ajuste de monto las saltea para no pisar el monto fijado a mano.
+    /// </summary>
+    Task<HashSet<int>> GetCuotasConfirmadasIdsAsync(int titularId, CancellationToken cancellationToken = default);
+
     void AgregarConfirmacion(ConfirmacionDiciembre confirmacion);
     void AgregarCuota(PagoMensual cuota);
     void EliminarCuota(PagoMensual cuota);
