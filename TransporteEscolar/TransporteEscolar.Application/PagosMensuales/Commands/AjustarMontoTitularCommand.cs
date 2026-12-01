@@ -17,17 +17,20 @@ public sealed class AjustarMontoTitularCommandHandler : IRequestHandler<AjustarM
     private readonly IPagoMensualRepository _pagoMensualRepository;
     private readonly ITransactionManager _transactionManager;
     private readonly INotificacionService _notificacionService;
+    private readonly IConfirmacionDiciembreRepository _confirmacionDiciembreRepository;
 
     public AjustarMontoTitularCommandHandler(
         ITitularRepository titularRepository,
         IPagoMensualRepository pagoMensualRepository,
         ITransactionManager transactionManager,
-        INotificacionService notificacionService)
+        INotificacionService notificacionService,
+        IConfirmacionDiciembreRepository confirmacionDiciembreRepository)
     {
         _titularRepository = titularRepository;
         _pagoMensualRepository = pagoMensualRepository;
         _transactionManager = transactionManager;
         _notificacionService = notificacionService;
+        _confirmacionDiciembreRepository = confirmacionDiciembreRepository;
     }
 
     public async Task<PagoMensualModel.AjusteTitularResponse> Handle(AjustarMontoTitularCommand request, CancellationToken cancellationToken)
@@ -42,7 +45,14 @@ public sealed class AjustarMontoTitularCommandHandler : IRequestHandler<AjustarM
 
         try
         {
-            var pagos = await _pagoMensualRepository.GetByTitularIdAsync(request.TitularId, cancellationToken);
+            var todosLosPagos = await _pagoMensualRepository.GetByTitularIdAsync(request.TitularId, cancellationToken);
+
+            // Las cuotas de diciembre confirmadas tienen un monto fijado a mano por titular: el ajuste no las toca.
+            var cuotasDiciembreConfirmadas = await _confirmacionDiciembreRepository
+                .GetCuotasConfirmadasIdsAsync(request.TitularId, cancellationToken);
+            var pagos = todosLosPagos
+                .Where(p => !cuotasDiciembreConfirmadas.Contains(p.Id))
+                .ToList();
 
             TitularAjusteMontoResult resultado;
             try
