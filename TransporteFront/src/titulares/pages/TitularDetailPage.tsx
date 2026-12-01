@@ -55,7 +55,11 @@ export const TitularDetailPage = () => {
         // El monto pactado se cambia con el ajuste para que también se actualicen las cuotas pendientes.
         const ajuste = await ajustarMonto({
           titularId,
-          data: { nuevoMonto: plan.nuevoMonto, aplicarSoloPendientes: true, motivo: 'Edición del titular' },
+          data: {
+            nuevoMonto: plan.nuevoMonto,
+            aplicarSoloPendientes: data.aplicarSoloPendientes,
+            motivo: 'Edición del titular',
+          },
         });
         showSuccess(
           `Titular actualizado. Cuotas pendientes actualizadas: ${ajuste.cantidadCuotasActualizadas}`,
