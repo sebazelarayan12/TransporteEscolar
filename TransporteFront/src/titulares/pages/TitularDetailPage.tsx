@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTitular, useTitularTelefonos, useUpdateTitular, useMarkTitularTelefonoPrincipal } from '../services/titulares.queries';
 import { usePasajerosByTitular } from '../../pasajeros/services/pasajeros.queries';
+import { useAjustarMontoTitular } from '../../pagos/services/pagos.queries';
+import { planificarEdicionTitular } from '../helpers/titular-edit.helpers';
 import { LoadingScreen } from '../../shared/ui/Spinner';
 import { ErrorState } from '../../shared/ui/Alert';
 import { TitularPhoneList } from '../components/TitularPhoneList';
@@ -35,13 +37,32 @@ export const TitularDetailPage = () => {
   const [markingPhoneId, setMarkingPhoneId] = useState<number | null>(null);
   const [editingPhone, setEditingPhone] = useState<TitularTelefonoResponse | null>(null);
   const { showSuccess, showError } = useToast();
-  const { mutateAsync: updateTitular, isPending: isUpdating } = useUpdateTitular();
+  const { mutateAsync: updateTitular, isPending: isUpdatingDatos } = useUpdateTitular();
+  const { mutateAsync: ajustarMonto, isPending: isAjustandoMonto } = useAjustarMontoTitular();
+  const isUpdating = isUpdatingDatos || isAjustandoMonto;
   const { mutateAsync: markTelefonoPrincipal } = useMarkTitularTelefonoPrincipal(titularIdForMutation);
 
   const handleSaveTitular = async (data: UpdateTitularFormData) => {
+    if (!titular) return;
+    const plan = planificarEdicionTitular(titular, data);
+
     try {
-      await updateTitular({ id: titularId, data });
-      showSuccess('Titular actualizado correctamente');
+      if (plan.cambiaDatos) {
+        await updateTitular({ id: titularId, data: plan.datos });
+      }
+
+      if (plan.nuevoMonto !== null) {
+        // El monto pactado se cambia con el ajuste para que también se actualicen las cuotas pendientes.
+        const ajuste = await ajustarMonto({
+          titularId,
+          data: { nuevoMonto: plan.nuevoMonto, aplicarSoloPendientes: true, motivo: 'Edición del titular' },
+        });
+        showSuccess(
+          `Titular actualizado. Cuotas pendientes actualizadas: ${ajuste.cantidadCuotasActualizadas}`,
+        );
+      } else {
+        showSuccess('Titular actualizado correctamente');
+      }
       setEditModalOpen(false);
     } catch (error: unknown) {
       const errorMessage = error && typeof error === 'object' && 'message' in error 
