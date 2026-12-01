@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { ordenarPagosPorPeriodo, filtrarCuotasConDeuda, obtenerProximoVencimiento } from '../saldo.helpers';
+import {
+  ordenarPagosPorPeriodo,
+  filtrarCuotasConDeuda,
+  obtenerProximoVencimiento,
+  obtenerCuotaMesActual,
+} from '../saldo.helpers';
 import type { PagoMensual } from '../../types/pago.types';
 
 const crearPago = (mes: number, anio: number, saldoPendiente = 1000, overrides: Partial<PagoMensual> = {}): PagoMensual => ({
@@ -88,5 +93,31 @@ describe('obtenerProximoVencimiento', () => {
   it('retorna la unica fecha si hay una sola cuota', () => {
     const cuotas = [crearPago(6, 2025, 1000, { fechaVencimiento: '2025-06-10T00:00:00Z' })];
     expect(obtenerProximoVencimiento(cuotas)).toBe('2025-06-10T00:00:00Z');
+  });
+});
+
+describe('obtenerCuotaMesActual', () => {
+  const hoy = new Date(2026, 11, 15); // 15/12/2026 (mes JS 11 = diciembre)
+
+  it('encuentra la cuota del mes corriente', () => {
+    const pagos = [crearPago(11, 2026), crearPago(12, 2026, 1000, { montoGenerado: 135000 })];
+    const resultado = obtenerCuotaMesActual(pagos, hoy);
+    expect(resultado?.mes).toBe(12);
+    expect(resultado?.anio).toBe(2026);
+    expect(resultado?.montoGenerado).toBe(135000);
+  });
+
+  it('retorna null si no hay cuota del mes corriente', () => {
+    const pagos = [crearPago(10, 2026), crearPago(11, 2026)];
+    expect(obtenerCuotaMesActual(pagos, hoy)).toBeNull();
+  });
+
+  it('retorna null para array vacio', () => {
+    expect(obtenerCuotaMesActual([], hoy)).toBeNull();
+  });
+
+  it('no confunde el mismo mes de otro anio', () => {
+    const pagos = [crearPago(12, 2025)];
+    expect(obtenerCuotaMesActual(pagos, hoy)).toBeNull();
   });
 });

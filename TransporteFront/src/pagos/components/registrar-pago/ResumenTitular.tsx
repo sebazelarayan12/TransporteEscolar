@@ -6,6 +6,7 @@
 import type { TitularResponse } from '../../../titulares/types/titular.types';
 import type { PagoMensual } from '../../types/pago.types';
 import { useSaldoPrioritario } from '../../hooks/useSaldoPrioritario';
+import { obtenerCuotaMesActual } from '../../helpers/saldo.helpers';
 import { Amount } from '../../../shared/ui/Amount';
 import { Button } from '../../../shared/ui/Button';
 
@@ -25,6 +26,7 @@ export const ResumenTitular = ({
   onAdjustMonto,
 }: ResumenTitularProps) => {
   const saldoInfo = useSaldoPrioritario(pagosTitular);
+  const cuotaMes = obtenerCuotaMesActual(pagosTitular ?? []);
 
   if (!titular) {
     return (
@@ -58,9 +60,11 @@ export const ResumenTitular = ({
       <div className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-[#3f3f46] dark:bg-[#1f1f24]">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-wide text-gray-400">Cuota mensual</p>
+            <p className="text-xs uppercase tracking-wide text-gray-400">
+              {cuotaMes ? `Cuota ${cuotaMes.periodo}` : 'Cuota pactada'}
+            </p>
             <p className="mt-1 text-xl font-semibold text-gray-900 dark:text-white">
-              <Amount value={titular.montoMensualPactado} />
+              <Amount value={cuotaMes ? cuotaMes.montoGenerado : titular.montoMensualPactado} />
             </p>
           </div>
           {onAdjustMonto && (

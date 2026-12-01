@@ -95,8 +95,12 @@ export const TitularSelector = ({
                     <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{titularLabel}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400">Cuota</p>
-                    <p className="text-sm font-semibold text-[#1d8ca5]"><Amount value={titular.montoMensualPactado} /></p>
+                    <p className="text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                      {titular.cuotaMesActual != null ? 'Cuota del mes' : 'Pactada'}
+                    </p>
+                    <p className="text-sm font-semibold text-[#1d8ca5]">
+                      <Amount value={titular.cuotaMesActual ?? titular.montoMensualPactado} />
+                    </p>
                   </div>
                 </div>
               </button>

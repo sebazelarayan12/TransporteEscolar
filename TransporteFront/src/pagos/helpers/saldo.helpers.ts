@@ -29,6 +29,18 @@ export const filtrarCuotasConDeuda = (pagos: PagoMensual[]): PagoMensual[] => {
 };
 
 /**
+ * Finds the installment of the current month
+ * @param pagos - Array of monthly payments
+ * @param hoy - Reference date (defaults to now)
+ * @returns The payment for the current month and year, or null
+ */
+export const obtenerCuotaMesActual = (pagos: PagoMensual[], hoy: Date = new Date()): PagoMensual | null => {
+  const mes = hoy.getMonth() + 1;
+  const anio = hoy.getFullYear();
+  return pagos.find((pago) => pago.mes === mes && pago.anio === anio) ?? null;
+};
+
+/**
  * Finds the closest due date among payments with debt
  * @param cuotasConDeuda - Payments with outstanding balance
  * @returns ISO date string of closest due date or null

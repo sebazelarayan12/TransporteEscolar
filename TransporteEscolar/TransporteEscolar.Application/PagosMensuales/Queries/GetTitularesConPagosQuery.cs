@@ -12,11 +12,15 @@ public sealed record GetTitularesConPagosQuery(
 
 public sealed class GetTitularesConPagosQueryHandler : IRequestHandler<GetTitularesConPagosQuery, PaginationModel.ResponsePagination<TitularModel.Response>>
 {
-    private readonly IPagoMensualRepository _repository;
+    private const string ZonaArgentina = "America/Buenos_Aires";
 
-    public GetTitularesConPagosQueryHandler(IPagoMensualRepository repository)
+    private readonly IPagoMensualRepository _repository;
+    private readonly TimeProvider _timeProvider;
+
+    public GetTitularesConPagosQueryHandler(IPagoMensualRepository repository, TimeProvider timeProvider)
     {
         _repository = repository;
+        _timeProvider = timeProvider;
     }
 
     public async Task<PaginationModel.ResponsePagination<TitularModel.Response>> Handle(
@@ -29,8 +33,20 @@ public sealed class GetTitularesConPagosQueryHandler : IRequestHandler<GetTitula
             request.PageSize,
             cancellationToken);
 
+        var zona = TimeZoneInfo.FindSystemTimeZoneById(ZonaArgentina);
+        var hoyArgentina = TimeZoneInfo.ConvertTime(_timeProvider.GetUtcNow(), zona).DateTime;
+
+        var montosCuota = await _repository.GetMontosCuotaPorTitularAsync(
+            titulares.Select(t => t.Id).ToList(),
+            hoyArgentina.Month,
+            hoyArgentina.Year,
+            cancellationToken);
+
         var data = titulares
-            .Select(TitularMapper.MapearAResponse)
+            .Select(t => TitularMapper.MapearAResponse(t) with
+            {
+                CuotaMesActual = montosCuota.TryGetValue(t.Id, out var monto) ? monto : null
+            })
             .ToList();
 
         return data.ToResponsePagination(totalCount);

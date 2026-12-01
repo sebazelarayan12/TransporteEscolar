@@ -229,6 +229,21 @@ public class PagoMensualRepository : IPagoMensualRepository
         return (titulares, totalCount);
     }
 
+    public async Task<Dictionary<int, decimal>> GetMontosCuotaPorTitularAsync(
+        IReadOnlyCollection<int> titularIds,
+        int mes,
+        int anio,
+        CancellationToken cancellationToken = default)
+    {
+        if (titularIds.Count == 0)
+            return new Dictionary<int, decimal>();
+
+        return await _context.PagosMensuales
+            .AsNoTracking()
+            .Where(p => p.Mes == mes && p.Anio == anio && titularIds.Contains(p.TitularId))
+            .ToDictionaryAsync(p => p.TitularId, p => p.MontoGenerado, cancellationToken);
+    }
+
     public async Task DeleteFuturosByTitularIdAsync(int titularId, int anioDesde, int mesDesde, CancellationToken cancellationToken = default)
     {
         await _context.PagosMensuales

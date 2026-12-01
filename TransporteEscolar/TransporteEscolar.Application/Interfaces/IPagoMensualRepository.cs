@@ -44,6 +44,11 @@ public interface IPagoMensualRepository
     /// </summary>
     Task EliminarMovimientosAsync(IReadOnlyCollection<PagoMovimiento> movimientos, CancellationToken cancellationToken = default);
     Task<(List<Titular> Titulares, int TotalCount)> GetTitularesConPagosAsync(string? search, int pageNumber, int pageSize, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Devuelve el monto generado de la cuota del mes/año indicado por titular.
+    /// Los titulares sin cuota en ese período no aparecen en el diccionario.
+    /// </summary>
+    Task<Dictionary<int, decimal>> GetMontosCuotaPorTitularAsync(IReadOnlyCollection<int> titularIds, int mes, int anio, CancellationToken cancellationToken = default);
     Task<PagoMensual> AddAsync(PagoMensual pagoMensual, CancellationToken cancellationToken = default);
     Task UpdateAsync(PagoMensual pagoMensual, CancellationToken cancellationToken = default);
     Task<bool> ExisteAsync(int id, CancellationToken cancellationToken = default);
