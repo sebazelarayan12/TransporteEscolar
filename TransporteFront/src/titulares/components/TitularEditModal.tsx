@@ -1,4 +1,5 @@
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { CheckboxField } from '../../shared/ui/CheckboxField';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { updateTitularSchema, type UpdateTitularFormData } from '../schemas/titular.schema';
 import type { TitularResponse } from '../types/titular.types';
@@ -37,8 +38,12 @@ export const TitularEditModal = ({ titular, isOpen, onClose, onSave, isSaving }:
       nombreContacto: titular.nombreContacto,
       direccion: titular.direccion,
       montoMensualPactado: titular.montoMensualPactado,
+      aplicarSoloPendientes: true,
     },
   });
+
+  const montoEditado = useWatch({ control, name: 'montoMensualPactado' });
+  const cambioMonto = montoEditado !== titular.montoMensualPactado;
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Editar Titular" maxWidth="lg">
@@ -83,6 +88,15 @@ export const TitularEditModal = ({ titular, isOpen, onClose, onSave, isSaving }:
             )}
           />
         </FormField>
+
+        {cambioMonto && (
+          <CheckboxField
+            label="Aplicar solo a cuotas pendientes"
+            description="Solo actualiza cuotas con saldo pendiente. Las cuotas totalmente pagadas se conservan."
+            disabled={isSaving}
+            registration={register('aplicarSoloPendientes')}
+          />
+        )}
 
         <FormActions
           onCancel={onClose}

@@ -26,6 +26,8 @@ export const updateTitularSchema = z.object({
   montoMensualPactado: z.coerce
     .number({ message: 'El monto debe ser un número válido' })
     .positive({ message: 'El monto debe ser mayor a 0' }),
+  /** Si cambia el monto: true ajusta solo cuotas pendientes (igual que "Ajustar monto" en registrar pago). */
+  aplicarSoloPendientes: z.boolean(),
 });
 
 export type UpdateTitularFormData = z.output<typeof updateTitularSchema>;
