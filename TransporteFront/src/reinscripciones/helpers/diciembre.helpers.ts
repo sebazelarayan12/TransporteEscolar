@@ -50,9 +50,9 @@ export const montoInicialDiciembre = (titular: DiciembreTitularItem): number =>
 export const buildConfirmarDiciembreRequest = (
   anio: number,
   decision: DiciembreDecision,
-  monto: number | undefined,
+  monto: number | null | undefined,
 ): ConfirmarDiciembreRequest => {
-  if (decision === 'noVa' || monto === undefined) {
+  if (decision === 'noVa' || monto === undefined || monto === null) {
     return { anio, va: false, monto: null };
   }
 

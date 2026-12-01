@@ -120,7 +120,9 @@ export const DiciembreRow = ({ titular, isSaving, onGuardar }: DiciembreRowProps
                     id={montoId}
                     value={field.value ?? ''}
                     onValueChange={(_cleanValue: string, floatValue: number | undefined) =>
-                      field.onChange(floatValue === undefined ? undefined : truncateNumberTowardZero(floatValue))
+                      // null (no undefined): con undefined react-hook-form vuelve a mostrar el valor inicial
+                      // y lo que se escribe después se suma a ese número.
+                      field.onChange(floatValue === undefined ? null : truncateNumberTowardZero(floatValue))
                     }
                     onBlur={field.onBlur}
                     disabled={isSaving}
