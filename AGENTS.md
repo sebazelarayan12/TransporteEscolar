@@ -23,12 +23,12 @@
 ### Backend
 - .NET 8, ASP.NET Core Web API
 - Entity Framework Core 8
-- SQL Server en Docker puerto 1433
+- PostgreSQL 16 en Docker (5432 desarrollo, 5433 Testing)
 - Perfil Testing en puerto 5074
 ### Frontend
 - React 19 + Vite 7
 - TypeScript 5.9, TailwindCSS 4, TanStack Query 5, React Router 7, Axios
-- Puerto 5173 host 0.0.0.0
+- Puerto 5174 host 0.0.0.0
 ### Arquitectura
 - Backend: Domain / Application / Infrastructure / Api
 - Frontend: Screaming Architecture por dominios
@@ -71,26 +71,26 @@ cd TransporteEscolar/TransporteEscolar.Infrastructure
 
 ## Panorama del repositorio
 - Monorepo Transporte con `TransporteEscolar` (backend) y `TransporteFront` (frontend) mas archivos Docker en la raiz.
-- Backend expone APIs REST limpias en perfil Testing 5074 y el frontend React 19 + Vite 7 sirve en 5173 consumiendo TanStack Query.
-- SQL Server corre en Docker en 1433; aseguralo antes de correr migraciones o pruebas.
+- Backend expone APIs REST limpias en perfil Testing 5074 y el frontend React 19 + Vite 7 sirve en 5174 consumiendo TanStack Query.
+- PostgreSQL 16 corre en Docker (5432 desarrollo, 5433 Testing); aseguralo antes de correr migraciones o pruebas.
 - Dominios clave: titulares, pasajeros, pagos, reinscripciones; mantener contratos sincronizados entre capas.
 
 ## Build, lint y test
-- Backend: `dotnet restore && dotnet build TransporteEscolar.sln` y luego `dotnet test TransporteEscolar.sln` con Docker Testing levantado.
+- Backend: `dotnet build TransporteEscolar/TransporteEscolar.sln` y luego `dotnet test TransporteEscolar/TransporteEscolar.sln` con Docker Testing levantado.
 - `npm install` una vez por sesion seguido de `npm run lint` y `npm run build`.
-- `npm run dev` sirve la UI en 5173 para validaciones manuales.
+- `npm run dev` sirve la UI en 5174 para validaciones manuales.
 - `docker-compose -f docker-compose.testing.yml up -d` levanta la base; usa `down` al cerrar la sesion.
 - Ejecuta suites completas antes de solicitar revision o abrir PR.
 
 ## Pruebas unitarias individuales
-- Backend: `dotnet test TransporteEscolar.sln --filter FullyQualifiedName~NombreDelTest`.
+- Backend: `dotnet test TransporteEscolar/TransporteEscolar.sln --filter FullyQualifiedName~NombreDelTest`.
 - Frontend: `npm run test -- Dominio` usando Vitest; remueve filtros antes de commitear y documenta pendientes en `recarga.md` si quedan fallos abiertos.
 
 ## Workflows esenciales
 1. Base de datos: levanta Docker Testing antes de ejecutar seeds o Api.
 2. Backend: corre `dotnet run --launch-profile Testing` desde Api para validar endpoints reales.
 3. Frontend: arranca `npm run dev` y revisa rutas titulares, pasajeros, pagos y reinscripciones.
-4. Deploy: sincroniza cambios backend/frontend antes de empujar a Railway u otros entornos.
+4. Deploy: sincroniza cambios backend/frontend antes de empujar; el backend corre en Dokploy y el frontend en Cloudflare Pages.
 5. Documentacion y QA: actualiza `recarga.md`, este AGENTS y registra hallazgos con enlaces a commits.
 
 ## Estilo backend
@@ -105,7 +105,7 @@ cd TransporteEscolar/TransporteEscolar.Infrastructure
 ## Estilo frontend
 - Arquitectura por dominio: cada carpeta contiene pages, components, hooks, services y types dedicados.
 - Formularios usan react-hook-form con validaciones Zod v4 y helpers compartidos.
-- Inputs numericos se parsean con `z.coerce.number()` y montos usan `PriceInput`.
+- Inputs numericos se parsean con `z.coerce.number()`; montos usan `PriceInput` y, como ya entrega un numero via `Controller`, su schema usa `z.number()`.
 - TanStack Query agrupa keys por dominio e invalida caches despues de mutaciones.
 - Prohibido `useMemo` y `useCallback` salvo dependencia externa documentada.
 - No usar `var()` en className; define tokens en Tailwind 4 y combinaciones via helpers.
@@ -132,7 +132,7 @@ cd TransporteEscolar/TransporteEscolar.Infrastructure
 ## Seguridad
 - Nunca agregues archivos `.env`, `.sql` ni `recarga.md` a un commit.
 - Usa variables de entorno para credenciales y no hardcodees secretos.
-- Respeta los puertos asignados: 5074 backend, 5173 frontend, 1433 SQL.
+- Respeta los puertos asignados: 5074 backend, 5174 frontend, 5432 PostgreSQL local, 5433 PostgreSQL de Testing.
 - Configura CORS y HTTPS antes de exponer servicios fuera de la red local.
 - Evita registrar datos personales en logs persistentes y limpia dumps sensibles.
 - Consulta `DESARROLLO-RED-LOCAL.md` antes de abrir el Api hacia la red.

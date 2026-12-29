@@ -17,7 +17,7 @@ Skills Reference: For detailed patterns, use these skills
 - playwright – Playwright E2E testing patterns.
 - vitest – Pruebas unitarias con Vitest (React/Vite).
 Auto-invoke Skills
-When performing these actions, ALWAYS invoke the corresponding skill FIRST:
+When one of these actions needs patterns you don't already have in context, load the matching skill first:
 Action | Skill
 --- | ---
 Brainstorm new features, flows, or layouts | brainstorming
@@ -31,37 +31,37 @@ Add new schema validation/forms | typescript + zod-4
 Configure auth/interceptors in apiClient | better-auth-best-practices
 Write or update unit tests | vitest
 Author Playwright E2E tests | playwright
-CRITICAL RULES – NON-NEGOTIABLE
+Rules
 React & State
-- ALWAYS use function components and native hooks; keep StrictMode.
-- NEVER use useMemo/useCallback without proof; rely on React Compiler optimizations.
-- ALWAYS fetch server data via TanStack Query; NEVER store API caches in useState.
-- ALWAYS handle loading/error/empty states for lists and detail pages.
+- Use function components and native hooks; keep StrictMode.
+- Do not use useMemo/useCallback without proof; rely on React Compiler optimizations.
+- Fetch server data via TanStack Query; do not store API caches in useState.
+- Handle loading/error/empty states for lists and detail pages.
 Architecture & Files
-- ALWAYS follow Screaming Architecture: app/, shared/, api/, config/, plus domain folders (titulares, pasajeros, pagos, reinscripciones).
+- Follow Screaming Architecture: app/, shared/, api/, config/, plus domain folders (titulares, pasajeros, pagos, reinscripciones).
 - Reuse code via shared/ only when ≥2 domains need it; otherwise keep logic local.
-- NEVER add domain logic into shared/ unless it is generic.
-- ALWAYS respect the existing folder split (pages, components, services, types, helpers).
+- Do not add domain logic into shared/ unless it is generic.
+- Respect the existing folder split (pages, components, services, types, helpers).
 TanStack Query
-- ALWAYS define query keys per domain (titularesKeys, etc.).
-- ALWAYS invalidate relevant caches after mutations (queryClient.invalidateQueries).
-- NEVER mutate React Query cache manually if an invalidate covers the scenario.
+- Define query keys per domain (titularesKeys, etc.).
+- Invalidate relevant caches after mutations (queryClient.invalidateQueries).
+- Do not mutate React Query cache manually if an invalidate covers the scenario.
 API Client & Contracts
-- ALWAYS call backend via apiClient; it configures base URL, interceptors, and error handling.
-- ALWAYS update domain DTO types (TitularResponse, etc.) when backend changes.
-- NEVER hardcode absolute URLs; rely on config.apiBaseUrl.
+- Call backend via apiClient; it configures base URL, interceptors, and error handling.
+- Update domain DTO types (TitularResponse, etc.) when backend changes.
+- Do not hardcode absolute URLs; rely on config.apiBaseUrl.
 Styling & UI
-- ALWAYS use Tailwind classes and the project palette (#007a8a).
-- ALWAYS reuse shared UI components (Button, Card, SearchInput, Pagination, etc.).
-- NEVER inline hex colors if a token/class exists; prefer CSS variables/Tailwind tokens.
-- ALWAYS ensure every page is responsive (desktop via lg:*, mobile-first defaults).
+- Use Tailwind classes and the project palette (#007a8a).
+- Reuse shared UI components (Button, Card, SearchInput, Pagination, etc.).
+- Do not inline hex colors if a token/class exists; prefer CSS variables/Tailwind tokens.
+- Ensure every page is responsive (desktop via lg:*, mobile-first defaults).
 Routing & Layout
-- ALWAYS register new routes inside App.tsx under <MainLayout>.
-- NEVER duplicate layout logic; extend MainLayout components where needed.
-- ALWAYS ensure navigation items update when adding new routes in MainLayout.
+- Register new routes inside App.tsx under <MainLayout>.
+- Do not duplicate layout logic; extend MainLayout components where needed.
+- Ensure navigation items update when adding new routes in MainLayout.
 Forms & Validation
-- For non-trivial forms, ALWAYS pair React Hook Form with Zod (zod-4 skill).
-- NEVER rely solely on UI validation; mirror backend constraints when forms are added.
+- For non-trivial forms, pair React Hook Form with Zod (zod-4 skill).
+- Do not rely solely on UI validation; mirror backend constraints when forms are added.
 Decision Trees
 Component placement
 - Used in only one feature? → place under src/<domain>/components.
@@ -77,7 +77,7 @@ Adding a new page
 3. Compose UI from shared/ui + domain components.
 4. Register route in App.tsx and update navigation in MainLayout if needed.
 TECH STACK
-React 19 | Vite 7 | TypeScript 5.9 | TailwindCSS 4 | TanStack Query 5 | React Router 6 | Axios | React Hook Form | Zod 4 | Material Symbols | ESLint 9
+React 19 | Vite 7 | TypeScript 5.9 | TailwindCSS 4 | TanStack Query 5 | React Router 7 | Axios | React Hook Form | Zod 4 | Material Symbols | ESLint 9
 PROJECT STRUCTURE (TransporteFront/src)
 - app/ – Main layout (MainLayout), dashboard, not-found page, layout-level components.
 - api/ – client.ts (Axios instance, interceptors, central error handling).
@@ -96,7 +96,7 @@ PROJECT STRUCTURE (TransporteFront/src)
 - Other root files: App.tsx, main.tsx, index.css, assets.
 COMMANDS
 npm install          # install dependencies
-npm run dev          # start Vite dev server (http://localhost:5173)
+npm run dev          # start Vite dev server (http://localhost:5174)
 npm run build        # compile production bundle
 npm run preview      # serve production build locally
 npm run lint         # run ESLint (should pass cleanly before commits)

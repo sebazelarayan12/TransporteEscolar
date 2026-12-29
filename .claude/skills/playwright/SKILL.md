@@ -2,7 +2,7 @@
 name: playwright
 description: >
   Playwright E2E testing patterns.
-  Trigger: When writing Playwright E2E tests (Page Object Model, selectors, MCP exploration workflow). For Prowler-specific UI conventions under ui/tests, also use prowler-test-ui.
+  Trigger: When writing Playwright E2E tests (Page Object Model, selectors, MCP exploration workflow).
 license: Apache-2.0
 metadata:
   author: prowler-cloud
@@ -319,8 +319,3 @@ npx playwright test --ui               # Interactive UI
 npx playwright test --debug            # Debug mode
 npx playwright test tests/login/       # Run specific folder
 ```
-
-## Prowler-Specific Patterns
-
-For Prowler UI E2E testing with authentication setup, environment variables, and test IDs, see:
-- **Documentation**: [references/prowler-e2e.md](references/prowler-e2e.md)
